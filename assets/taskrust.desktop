@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=TaskRust
+GenericName=System Monitor & Task Manager
+Comment=Lightweight GPU-accelerated Rust Task Manager inspired by btop
+Exec=taskrust
+Icon=utilities-system-monitor
+Terminal=false
+Type=Application
+Categories=System;Monitor;Utility;
+Keywords=btop;htop;top;task;manager;process;gpu;systemd;monitor;
+StartupWMClass=taskrust
