@@ -1,0 +1,38 @@
+# Rust / Cargo build artifacts
+/target/
+**/target/
+**/*.rs.bk
+*.pdb
+*.dSYM/
+
+# Profiling & crash dumps
+*.profraw
+*.profdata
+perf.data*
+flamegraph.svg
+core
+core.*
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.iml
+.zed/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
