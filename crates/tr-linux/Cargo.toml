@@ -1,0 +1,17 @@
+[package]
+name = "tr-linux"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tr-core.workspace = true
+anyhow.workspace = true
+log.workspace = true
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+dirs.workspace = true
+notify.workspace = true
+crossbeam-channel.workspace = true
