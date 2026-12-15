@@ -13,7 +13,7 @@ Task Manager & System Monitor GUI native **Rust** berbasis **GPUI** (`gpui-kit`,
 ## Shortcut Keyboard
 | Tombol | Fungsi |
 | :--- | :--- |
-| `1` – `5` | Pindah tab (`Overview`, `Processes`, `GPU & Sensors`, `Disk & Net`, `Systemd`) |
+| `1` – `6` | Pindah tab (`Overview`, `Processes`, `GPU & Sensors`, `Disk`, `Network`, `Systemd`) |
 | `/` | Fokus pencarian / filter proses |
 | `t` | Toggle **Flat ↔ Tree View** |
 | `Space` | Pause / Resume sampling |

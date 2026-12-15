@@ -27,7 +27,8 @@ pub enum ActiveTab {
     Overview,
     Processes,
     GpuSensors,
-    StorageNet,
+    Disk,
+    Network,
     Systemd,
 }
 
@@ -37,7 +38,8 @@ impl ActiveTab {
             Self::Overview,
             Self::Processes,
             Self::GpuSensors,
-            Self::StorageNet,
+            Self::Disk,
+            Self::Network,
             Self::Systemd,
         ]
     }
@@ -47,7 +49,8 @@ impl ActiveTab {
             Self::Overview => "Overview",
             Self::Processes => "Processes",
             Self::GpuSensors => "GPU & Sensors",
-            Self::StorageNet => "Disk & Net",
+            Self::Disk => "Disk",
+            Self::Network => "Network",
             Self::Systemd => "Systemd",
         }
     }
@@ -57,8 +60,9 @@ impl ActiveTab {
             Self::Overview => "1",
             Self::Processes => "2",
             Self::GpuSensors => "3",
-            Self::StorageNet => "4",
-            Self::Systemd => "5",
+            Self::Disk => "4",
+            Self::Network => "5",
+            Self::Systemd => "6",
         }
     }
 }
@@ -331,11 +335,13 @@ impl TaskRustApp {
         if tab == ActiveTab::Systemd && !self.systemd_loaded {
             self.refresh_systemd(cx);
         }
-        if tab == ActiveTab::StorageNet && !self.storage_scanned {
+        if tab == ActiveTab::Disk && !self.storage_scanned {
             let target = self
                 .snapshot
                 .mounts
-                .first()
+                .iter()
+                .find(|m| m.mountpoint == "/")
+                .or_else(|| self.snapshot.mounts.first())
                 .map(|m| m.mountpoint.clone())
                 .unwrap_or_else(|| "/".to_string());
             self.scan_mount(target, cx);
@@ -598,8 +604,9 @@ impl TaskRustApp {
             "1" => self.switch_tab(ActiveTab::Overview, cx),
             "2" => self.switch_tab(ActiveTab::Processes, cx),
             "3" => self.switch_tab(ActiveTab::GpuSensors, cx),
-            "4" => self.switch_tab(ActiveTab::StorageNet, cx),
-            "5" => self.switch_tab(ActiveTab::Systemd, cx),
+            "4" => self.switch_tab(ActiveTab::Disk, cx),
+            "5" => self.switch_tab(ActiveTab::Network, cx),
+            "6" => self.switch_tab(ActiveTab::Systemd, cx),
             "/" => {
                 if self.active_tab == ActiveTab::Overview {
                     self.active_tab = ActiveTab::Processes;
@@ -1032,7 +1039,8 @@ impl Render for TaskRustApp {
             ActiveTab::Overview => views::overview::render(self, cx),
             ActiveTab::Processes => views::processes::render(self, cx),
             ActiveTab::GpuSensors => views::gpu_sensors::render(self, cx),
-            ActiveTab::StorageNet => views::storage_net::render(self, cx),
+            ActiveTab::Disk => views::disk::render(self, cx),
+            ActiveTab::Network => views::network::render(self, cx),
             ActiveTab::Systemd => views::systemd::render(self, cx),
         };
 
