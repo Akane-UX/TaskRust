@@ -89,8 +89,8 @@ pub fn render(app: &TaskRustApp, cx: &mut Context<TaskRustApp>) -> AnyElement {
         .collect();
 
     let partition_bento = div()
-        .flex_1()
-        .min_w(px(480.0))
+        .w(px(500.0))
+        .flex_shrink_0()
         .p(px(16.0))
         .rounded(panel_r)
         .bg(t.bg_card())
@@ -121,9 +121,10 @@ pub fn render(app: &TaskRustApp, cx: &mut Context<TaskRustApp>) -> AnyElement {
         .children(hero_card)
         .children(sub_rows);
 
-    // --- Top Right: Disk I/O Throughput right next to Partition Capacity ---
+    // --- Top Right: Wide Disk I/O Throughput beside Partition Capacity ---
     let disk_io_panel = div()
-        .w(px(360.0))
+        .flex_1()
+        .min_w(px(360.0))
         .p(px(16.0))
         .rounded(panel_r)
         .bg(t.bg_card())
@@ -204,7 +205,7 @@ pub fn render(app: &TaskRustApp, cx: &mut Context<TaskRustApp>) -> AnyElement {
             t.secondary_line_hex(),
             t.bg_well(),
             grid_col,
-            110.0,
+            156.0,
             card_r,
         ))
         .child(
@@ -460,10 +461,10 @@ fn render_mount_card(
     let mp = m.mountpoint.clone();
     let is_selected = app.selected_mount == m.mountpoint;
 
-    let donut_size = if is_hero { 118.0 } else { 98.0 };
-    let donut_stroke = if is_hero { 11.0 } else { 9.5 };
+    let donut_size = if is_hero { 128.0 } else { 104.0 };
+    let donut_stroke = if is_hero { 11.5 } else { 9.5 };
 
-    let card = div()
+    let base_card = div()
         .id(SharedString::from(format!("mount-card-{}", m.mountpoint)))
         .p(px(if is_hero { 18.0 } else { 14.0 }))
         .rounded(t.card_radius())
@@ -479,102 +480,115 @@ fn render_mount_card(
         .cursor_pointer()
         .on_click(cx.listener(move |this, _, _, cx| {
             this.scan_mount(mp.clone(), cx);
-        }))
+        }));
+
+    let ring_el = donut_chart(
+        pct,
+        donut_size,
+        donut_stroke,
+        ring_col,
+        t.surface1(),
+        format!("{pct:.0}%"),
+        "USED".to_string(),
+        t.text(),
+        t.muted(),
+    );
+
+    let details_el = div()
+        .w_full()
+        .min_w_0()
         .flex()
-        .items_center()
-        .gap(px(if is_hero { 22.0 } else { 14.0 }))
-        .child(donut_chart(
-            pct,
-            donut_size,
-            donut_stroke,
-            ring_col,
-            t.surface1(),
-            format!("{pct:.0}%"),
-            "USED".to_string(),
-            t.text(),
-            t.muted(),
-        ))
+        .flex_col()
+        .gap(px(if is_hero { 8.0 } else { 5.0 }))
         .child(
             div()
-                .flex_1()
-                .min_w_0()
+                .flex()
+                .justify_between()
+                .items_center()
+                .child(
+                    div()
+                        .text_size(px(if is_hero { 17.0 } else { 14.0 }))
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(t.text())
+                        .child(m.mountpoint.clone()),
+                )
+                .when(is_selected, |el| {
+                    el.child(
+                        div()
+                            .size(px(8.0))
+                            .rounded(t.pill_radius())
+                            .bg(t.accent()),
+                    )
+                }),
+        )
+        .child(
+            div()
+                .text_size(px(if is_hero { 11.5 } else { 10.5 }))
+                .text_color(t.muted())
+                .child(format!("{dev_short} · {}", m.fs_type)),
+        )
+        .child(
+            div()
                 .flex()
                 .flex_col()
-                .gap(px(if is_hero { 8.0 } else { 5.0 }))
+                .gap(px(4.0))
+                .pt(px(2.0))
+                .text_size(px(if is_hero { 12.0 } else { 11.0 }))
                 .child(
                     div()
                         .flex()
                         .justify_between()
-                        .items_center()
+                        .child(div().text_color(t.muted()).child("Used"))
                         .child(
                             div()
-                                .text_size(px(if is_hero { 17.0 } else { 14.0 }))
-                                .font_weight(FontWeight::BOLD)
+                                .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(t.text())
-                                .child(m.mountpoint.clone()),
-                        )
-                        .when(is_selected, |el| {
-                            el.child(
-                                div()
-                                    .size(px(8.0))
-                                    .rounded(t.pill_radius())
-                                    .bg(t.accent()),
-                            )
-                        }),
-                )
-                .child(
-                    div()
-                        .text_size(px(if is_hero { 11.5 } else { 10.5 }))
-                        .text_color(t.muted())
-                        .child(format!("{dev_short} · {}", m.fs_type)),
+                                .child(format_bytes(m.used_bytes)),
+                        ),
                 )
                 .child(
                     div()
                         .flex()
-                        .flex_col()
-                        .gap(px(4.0))
-                        .pt(px(2.0))
-                        .text_size(px(if is_hero { 12.0 } else { 11.0 }))
+                        .justify_between()
+                        .child(div().text_color(t.muted()).child("Free"))
                         .child(
                             div()
-                                .flex()
-                                .justify_between()
-                                .child(div().text_color(t.muted()).child("Used"))
-                                .child(
-                                    div()
-                                        .font_weight(FontWeight::SEMIBOLD)
-                                        .text_color(t.text())
-                                        .child(format_bytes(m.used_bytes)),
-                                ),
-                        )
+                                .text_color(t.subtext())
+                                .child(format_bytes(m.avail_bytes)),
+                        ),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .justify_between()
+                        .child(div().text_color(t.muted()).child("Total"))
                         .child(
                             div()
-                                .flex()
-                                .justify_between()
-                                .child(div().text_color(t.muted()).child("Free"))
-                                .child(
-                                    div()
-                                        .text_color(t.subtext())
-                                        .child(format_bytes(m.avail_bytes)),
-                                ),
-                        )
-                        .child(
-                            div()
-                                .flex()
-                                .justify_between()
-                                .child(div().text_color(t.muted()).child("Total"))
-                                .child(
-                                    div()
-                                        .text_color(t.muted())
-                                        .child(format_bytes(m.total_bytes)),
-                                ),
+                                .text_color(t.muted())
+                                .child(format_bytes(m.total_bytes)),
                         ),
                 ),
         );
 
     if is_hero {
-        card.w_full().into_any_element()
+        base_card
+            .w_full()
+            .flex()
+            .items_center()
+            .gap(px(22.0))
+            .child(ring_el)
+            .child(div().flex_1().min_w_0().child(details_el))
+            .into_any_element()
     } else {
-        card.flex_1().min_w_0().into_any_element()
+        base_card
+            .flex_1()
+            .min_w_0()
+            .flex()
+            .flex_col()
+            .items_center()
+            .gap(px(12.0))
+            .child(ring_el)
+            .child(details_el)
+            .into_any_element()
     }
 }
